@@ -1,8 +1,9 @@
-the purpose of this wiki is to document the specific calls/sequences required to get and renew an OAuth access/refresh token-pair.
+the purpose of this wiki is to document the specific calls/sequences required to get and renew an OAuth2 access/refresh token-pair.  note, there is/was an OAuth(1) but this doc is only talking about OAuth2 and in the interest of laziness if i say "OAuth" from this point onward i mean "OAuth2".
+
 some parts of this sequence are Etsy-specific but since i've only done OAuth with Etsy i'm not certain how specific they are.
 i do know that OAuth2 contains more "fill in the blanks" customizations than many folks would have preferred which makes it both adaptable (to a business's needs) and vague (from an implementation POV). 
 
-## Prerequisite
+## Prerequisite (one time)
 a prerequisite to getting OAuth working with Etsy is to register your application with your Etsy developer account
 1. https://www.etsy.com/developers/your-apps - must have or create a developer account with Etsy
 1. create an application registration within your dev account
@@ -15,7 +16,7 @@ a prerequisite to getting OAuth working with Etsy is to register your applicatio
    1. this is a critical piece of security as it prevents others from receiving your OAuth code response
    1. many callback URLs can be registered but they must be world-visible since Etsy will be invoking them from their servers to receive the OAuth code which is required to get the OAuth access/refresh tokens
 
-## Get OAuth Code
+## Get OAuth Code (one time per user/permission pair)
 this sequence establishes trust between your application ("client"), a Etsy user ("resource owner"), and Etsy ("resource server", "authentication server") to access the user's Etsy store ("protected resource").  (all names in parenthesis are proper OAuth verbiage). 
 
 1. generate a URL (most likely to place into a simple HTML anchor to be served up to the user) that the user will click in a browser to send them to Etsy to grant your application specific permissions to their store; the URL is of the following form (from my oauth-index.php): 
@@ -46,7 +47,7 @@ this sequence establishes trust between your application ("client"), a Etsy user
    * if things go sideways Etsy might also send `error`, `error_description`, and `error_uri` params instead; in which case i think logging them to your server log is the best you can do. 
 1. the callback URI handler should now save the oauth-code with the request-ID (in my case i update the SQL record generated with the original request)
 
-## Get OAuth Access and Refresh Tokens
+## Get OAuth Access and Refresh Tokens (every time you lack or have an expired (1h) oauth-access-token)
 at this point we have all the bits we need to request our first access/refresh token pair.  i do believe the oauth-code received in the callback is short-lived so you probably won't want to wait very long to use it.
 
 from your application you'll want to provide the following fields (note, not all are required all the time):
